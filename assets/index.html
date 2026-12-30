@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>축의대 정리</title>
+  <style>
+    :root {
+      --primary: #1F4E78;
+      --primary-dark: #163A59;
+      --accent: #2563EB;
+      --bg: #F3F5F8;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --warn-bg: #FEF3C7;
+      --warn-text: #92400E;
+      --ok-bg: #DCFCE7;
+      --ok-text: #166534;
+      --err-bg: #FEE2E2;
+      --err-text: #991B1B;
+      --info-bg: #DBEAFE;
+      --info-text: #1E40AF;
+      --purple-bg: #EDE9FE;
+      --purple-text: #5B21B6;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg); color: var(--text); font-size: 14px;
+    }
+    body { display: flex; flex-direction: column; overflow: hidden; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .header {
+      background: var(--primary); color: #fff;
+      padding: 10px 14px 12px; flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .header-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .db-pill { font-size: 11px; background: rgba(255,255,255,0.18); color: #fff; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .stats-row { display: grid; grid-template-columns: 0.9fr 1.6fr 0.9fr; gap: 7px; margin-top: 8px; }
+    .stat-box { background: rgba(255,255,255,0.13); border-radius: 9px; padding: 7px 9px; }
+    .stat-label { font-size: 11px; opacity: 0.85; }
+    .stat-val { font-size: 15px; font-weight: 700; margin-top: 1px; }
+
+    /* Main */
+    .main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 11px 12px 18px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Reusable UI */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .card-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      border-radius: 9px; padding: 9px 11px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.72; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-kakao { background: #FEE500; color: #191919; border-color: #F5DC00; }
+    .btn-ok { background: #16A34A; color: #fff; border-color: #16A34A; }
+    .btn-danger { background: #fff; color: var(--err-text); border-color: #FCA5A5; }
+    .btn-sm { padding: 6px 9px; font-size: 12px; border-radius: 8px; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+    .btn-block { width: 100%; }
+
+    .seg-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: #E5E7EB; padding: 3px; border-radius: 10px; margin-bottom: 10px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: #374151;
+      padding: 8px 6px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .seg-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+
+    .pill-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 9px; }
+    .pill-strip::-webkit-scrollbar { display: none; }
+    .pill {
+      flex-shrink: 0; padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: #fff; color: #374151; cursor: pointer;
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .action-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .big-action {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 13px 8px; border-radius: 12px; border: none; cursor: pointer;
+      font-weight: 700; font-size: 13.5px;
+    }
+    .big-action span.sub { font-size: 11px; font-weight: 400; opacity: 0.85; }
+    .big-cam { background: var(--primary); color: #fff; }
+    .big-folder { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+
+    .banner {
+      border-radius: 10px; padding: 9px 11px; font-size: 12px; margin-bottom: 9px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .banner-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid #FDE68A; }
+    .banner-info { background: var(--info-bg); color: var(--info-text); border: 1px solid #BFDBFE; }
+    .banner-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid #86EFAC; }
+    .banner-err { background: var(--err-bg); color: var(--err-text); border: 1px solid #FCA5A5; }
+
+    .badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 999px; white-space: nowrap; }
+    .b-pending { background: var(--info-bg); color: var(--info-text); }
+    .b-proc { background: var(--purple-bg); color: var(--purple-text); }
+    .b-done { background: var(--ok-bg); color: var(--ok-text); }
+    .b-err { background: var(--err-bg); color: var(--err-text); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .b-grp { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+    .b-gb { background: #FCE7F3; color: #9D174D; }
+
+    /* Photo Cards */
+    .photo-card {
+      display: flex; gap: 10px; align-items: center;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 10px; margin-bottom: 8px;
+    }
+    .photo-thumb { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; background: #E5E7EB; flex-shrink: 0; cursor: pointer; }
+    .photo-info { flex: 1; min-width: 0; }
+    .photo-name { font-weight: 600; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .photo-meta { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .photo-actions { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+
+    /* Ledger Cards */
+    .filter-row { display: flex; gap: 6px; margin-bottom: 9px; }
+    .input, .select {
+      width: 100%; padding: 8px 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      font-size: 13px; outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--accent); }
+
+    .entry-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 11px; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .entry-card.review { background: #FFFBEB; border-color: #FCD34D; }
+    .entry-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .entry-no {
+      width: 32px; height: 32px; border-radius: 8px; background: #EFF6FF; color: var(--primary);
+      font-weight: 700; font-size: 12.5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .entry-main { min-width: 0; flex: 1; }
+    .entry-name-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .entry-name { font-weight: 700; font-size: 14.5px; }
+    .entry-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .entry-right { text-align: right; flex-shrink: 0; }
+    .entry-amt { font-weight: 700; font-size: 14.5px; color: var(--primary); }
+
+    /* Cross-check & Cash Check */
+    .mini-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
+    .mini-stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; }
+    .mini-stat .lbl { font-size: 11px; color: var(--muted); }
+    .mini-stat .val { font-size: 16px; font-weight: 700; margin-top: 2px; }
+
+    .cash-row { display: grid; grid-template-columns: 1fr 90px 95px; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .cash-row label { font-size: 13px; font-weight: 600; }
+    .cash-row .sub-val { text-align: right; font-size: 13px; font-weight: 600; color: var(--primary); }
+
+    .tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .tbl th, .tbl td { padding: 7px 6px; border-bottom: 1px solid var(--border); }
+    .tbl th { text-align: left; color: var(--muted); font-weight: 600; font-size: 11.5px; }
+    .tbl td.num, .tbl th.num { text-align: right; }
+
+    .empty-box {
+      text-align: center; padding: 28px 14px; color: var(--muted);
+      background: var(--card); border: 1px dashed var(--border); border-radius: 12px; font-size: 12.5px;
+    }
+    .empty-box strong { display: block; color: var(--text); font-size: 13.5px; margin-bottom: 5px; }
+
+    /* Bottom Navigation (4 tabs) */
+    .bottom-nav {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: #fff; border-top: 1px solid var(--border);
+      flex-shrink: 0; height: 58px;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 10.5px; font-weight: 600; cursor: pointer; position: relative;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-badge {
+      position: absolute; top: 5px; right: calc(50% - 22px);
+      background: #EF4444; color: #fff; font-size: 10px; font-weight: 700;
+      padding: 1px 5px; border-radius: 999px; min-width: 16px; text-align: center;
+    }
+
+    /* Settings */
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .help-text { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #F3F4F6; }
+    .toggle-row:last-child { border-bottom: none; }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      display: none; align-items: flex-end; justify-content: center; z-index: 100;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto;
+      background: #fff; border-radius: 18px 18px 0 0; padding: 15px 15px 22px;
+    }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .modal-title { font-size: 15px; font-weight: 700; }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 8px; }
+    .chip {
+      padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Photo Viewer */
+    .viewer-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.92); display: none; flex-direction: column; z-index: 200; }
+    .viewer-bg.open { display: flex; }
+    .viewer-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; color: #fff; font-size: 13px; }
+    .viewer-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 10px; }
+    .viewer-stage img { max-width: none; transition: transform 0.15s; border-radius: 4px; }
+    .viewer-controls { display: flex; justify-content: center; gap: 8px; padding: 12px; background: rgba(0,0,0,0.6); }
+    .viewer-btn { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%);
+      background: rgba(17,24,39,0.93); color: #fff; padding: 9px 14px;
+      border-radius: 999px; font-size: 12px; font-weight: 600;
+      max-width: 92%; text-align: center; z-index: 300; display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-top">
+      <div id="hdr-title" class="header-title">신부측 결혼식 축의금 명단</div>
+      <span class="db-pill">🔒 안전저장 v1.3.0</span>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-label">총 하객</div>
+        <div class="stat-val tabular"><span id="st-count">0</span>명</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">축의금 합계</div>
+        <div class="stat-val tabular"><span id="st-total">0</span>원</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">확인필요</div>
+        <div class="stat-val tabular"><span id="st-review">0</span>건</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div id="update-banner" class="banner banner-ok" style="display:none;">
+      <span id="update-banner-text">🎉 새 버전이 출시되었습니다!</span>
+      <button type="button" class="btn btn-xs btn-ok" onclick="doDownloadUpdate()">업데이트</button>
+    </div>
+    <!-- TAB 1: Photos (Envelope & Guestbook) -->
+    <section id="tab-photos" class="tab-panel active">
+      <div class="seg-bar">
+        <button id="ptype-env" type="button" class="seg-btn active" onclick="setPhotoMode('ENVELOPE')">📨 축의금 봉투</button>
+        <button id="ptype-gb" type="button" class="seg-btn" onclick="setPhotoMode('GUESTBOOK')">📖 방명록 (대조용)</button>
+      </div>
+
+      <div id="capture-group-box">
+        <div style="font-size:11.5px; color:var(--muted); margin-bottom:5px; font-weight:600;">촬영·불러오기 시 자동 적용할 [누구 손님] 구분:</div>
+        <div id="capture-group-pills" class="pill-strip"></div>
+      </div>
+
+      <div class="action-grid-2">
+        <button type="button" class="big-action big-cam" onclick="doTakePhoto()">
+          <span id="cam-btn-title">📷 카메라 촬영</span>
+          <span id="cam-btn-sub" class="sub">개인 사진첩 노출 없음</span>
+        </button>
+        <button type="button" class="big-action big-folder" onclick="doSyncOrPickFolder()">
+          <span>📁 전용 폴더 불러오기</span>
+          <span id="folder-btn-sub" class="sub">전용 폴더 지정 필요</span>
+        </button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:9px;">
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#374151; cursor:pointer;">
+          <input id="quick-continuous" type="checkbox" style="width:17px; height:17px;" onchange="toggleContinuous(this.checked)" />
+          <span>연속 촬영 (찍으면 바로 다음 장)</span>
+        </label>
+        <button type="button" class="btn btn-xs" onclick="doPickPhotos()">파일 직접 선택</button>
+      </div>
+
+      <div id="apikey-banner" class="banner banner-warn" style="display:none;">
+        <span>AI 자동 인식을 쓰려면 Gemini API 키를 입력해 주세요.</span>
+        <button type="button" class="btn btn-xs" onclick="switchTab('settings')">설정</button>
+      </div>
+
+      <div id="pending-banner" class="banner banner-info" style="display:none;">
+        <span id="pending-text">분석 대기 중인 사진 0장</span>
+        <button type="button" class="btn btn-xs btn-accent" onclick="doAnalyzePending()">AI 일괄 분석</button>
+      </div>
+
+      <div class="card" style="padding: 9px 11px; font-size: 11.5px; color: var(--muted); line-height: 1.5;">
+        💡 <b style="color:var(--text);">신부측 현장 팁:</b> 봉투를 <b style="color:var(--text);">신부 / 부친 / 모친</b> 더미로 나눠 위 구분을 고른 뒤 찍거나, 봉투 귀퉁이에 <b style="color:var(--text);">10 / 부</b>처럼 1글자만 적어 찍으면 자동 분류됩니다. 소속이 안 적혀 있으면 빈칸으로 깔끔하게 정리됩니다.
+      </div>
+
+      <div id="photo-list"></div>
+    </section>
+
+    <!-- TAB 2: Ledger & Excel -->
+    <section id="tab-ledger" class="tab-panel">
+      <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-bottom: 9px;">
+        <button type="button" class="btn btn-primary" onclick="doExportXlsx(false)">📥 엑셀 저장</button>
+        <button type="button" class="btn btn-kakao" onclick="doExportXlsx(true)">📤 카톡 공유</button>
+        <button type="button" class="btn btn-accent" onclick="openEntryModal(null)">+ 추가</button>
+      </div>
+
+      <div id="ledger-group-pills" class="pill-strip"></div>
+
+      <div class="filter-row">
+        <input id="search-q" type="search" class="input" placeholder="성함, 소속, 비고 검색..." oninput="renderLedger()" style="flex:1;" />
+        <select id="filter-mode" class="select" onchange="renderLedger()" style="width:98px;">
+          <option value="all">전체</option>
+          <option value="review">확인필요</option>
+          <option value="unmatched">대리추정</option>
+        </select>
+        <select id="sort-mode" class="select" onchange="renderLedger()" style="width:92px;">
+          <option value="no-desc">최신순</option>
+          <option value="no-asc">1번부터</option>
+          <option value="amt-desc">금액순</option>
+        </select>
+      </div>
+
+      <div id="entry-list"></div>
+    </section>
+
+    <!-- TAB 3: Cross-Check & Cash Check -->
+    <section id="tab-check" class="tab-panel">
+      <div class="seg-bar">
+        <button id="sub-gb" type="button" class="seg-btn active" onclick="setCheckSub('gb')">📖 방명록 대조</button>
+        <button id="sub-cash" type="button" class="seg-btn" onclick="setCheckSub('cash')">💵 현금 시재 검산</button>
+      </div>
+
+      <!-- Sub 1: Guestbook Cross-Check -->
+      <div id="check-gb-pane">
+        <div class="mini-grid-4">
+          <div class="mini-stat"><div class="lbl">✅ 이름 일치 (참석)</div><div class="val tabular" style="color:var(--ok-text);"><span id="cc-match">0</span>명</div></div>
+          <div class="mini-stat"><div class="lbl">🔍 유사 이름 (오타 의심)</div><div class="val tabular" style="color:#B45309;"><span id="cc-fuzzy">0</span>건</div></div>
+          <div class="mini-stat"><div class="lbl">📨 봉투만 (대리 추정)</div><div class="val tabular" style="color:var(--primary);"><span id="cc-envonly">0</span>명</div></div>
+          <div class="mini-stat"><div class="lbl">📝 방명록만 (계좌·동반)</div><div class="val tabular" style="color:#9D174D;"><span id="cc-gbonly">0</span>명</div></div>
+        </div>
+
+        <div id="fuzzy-section"></div>
+        <div id="envonly-section"></div>
+        <div id="gbonly-section"></div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>📖 등록된 방명록 전체 (<span id="gb-total-cnt">0</span>명)</span>
+            <button type="button" class="btn btn-xs btn-accent" onclick="openGbModal(null)">+ 방명록 추가</button>
+          </div>
+          <div id="gb-list"></div>
+        </div>
+      </div>
+
+      <!-- Sub 2: Cash Reconciliation + Host Group Breakdown -->
+      <div id="check-cash-pane" style="display:none;">
+        <div id="cash-diff-banner" class="banner banner-info"></div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>💵 실제 현금·이체 시재 입력</span>
+            <button type="button" class="btn btn-xs" onclick="resetCashInputs()">초기화</button>
+          </div>
+          <div class="cash-row">
+            <label for="c-50000">5만원권 (매)</label>
+            <input id="c-50000" type="number" min="0" inputmode="numeric" class="input tabular" style="text-align:right;" oninput="onCashChange('cash_50000', this.value)" />
+            <div id="cv-50000" class="sub-val tabular">0원</div>
+          </div>
+          <div class="cash-row">
+            <label for="c-10000">1만원권 (매)</label>
+            <input id="c-10000" type="number" min="0" inputmode="numeric" class="input tabular" style="text-align:right;" oninput="onCashChange('cash_10000', this.value)" />
+            <div id="cv-10000" class="sub-val tabular">0원</div>
+          </div>
+          <div class="cash-row">
+            <label for="c-5000">5천원권 (매)</label>
+            <input id="c-5000" type="number" min="0" inputmode="numeric" class="input tabular" style="text-align:right;" oninput="onCashChange('cash_5000', this.value)" />
+            <div id="cv-5000" class="sub-val tabular">0원</div>
+          </div>
+          <div class="cash-row">
+            <label for="c-1000">1천원권 (매)</label>
+            <input id="c-1000" type="number" min="0" inputmode="numeric" class="input tabular" style="text-align:right;" oninput="onCashChange('cash_1000', this.value)" />
+            <div id="cv-1000" class="sub-val tabular">0원</div>
+          </div>
+          <div class="cash-row" style="padding-top:6px; border-top:1px solid var(--border);">
+            <label for="c-check">수표 / 기타 (원)</label>
+            <input id="c-check" type="text" inputmode="numeric" class="input tabular" style="text-align:right; grid-column: span 2;" placeholder="0" oninput="onCashMoneyChange('cash_check', this)" />
+          </div>
+          <div class="cash-row">
+            <label for="c-transfer">계좌이체 합계 (원)</label>
+            <input id="c-transfer" type="text" inputmode="numeric" class="input tabular" style="text-align:right; grid-column: span 2;" placeholder="0" oninput="onCashMoneyChange('cash_transfer', this)" />
+          </div>
+          <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border); display:flex; justify-content:space-between; font-size:13px;">
+            <span>실제 시재 총합</span>
+            <strong id="cash-actual-total" class="tabular" style="color:var(--primary);">0원</strong>
+          </div>
+          <div style="margin-top:4px; display:flex; justify-content:space-between; font-size:13px;">
+            <span>명단 장부 총합</span>
+            <strong id="cash-ledger-total" class="tabular">0원</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>👪 누구 손님별 정산 요약</span></div>
+          <table class="tbl">
+            <thead>
+              <tr><th>구분</th><th class="num">인원</th><th class="num">합계 금액</th></tr>
+            </thead>
+            <tbody id="group-summary-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Settings -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <div class="field" style="margin-bottom:0;">
+          <label for="set-title">행사명 (엑셀 파일명 및 제목)</label>
+          <input id="set-title" type="text" class="input" placeholder="예: 2026.12.25 신부측 결혼식 축의금" onchange="saveSetting('event_title', this.value)" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <label for="set-apikey">Gemini API 키</label>
+          <input id="set-apikey" type="password" class="input" placeholder="AIza..." onchange="saveSetting('gemini_api_key', this.value.trim())" />
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 7px;">
+          <button type="button" class="btn btn-sm" onclick="openAiStudio()">🔑 무료 키 발급</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="doTestApiKey()">✓ 연결 테스트</button>
+        </div>
+        <button type="button" class="btn btn-sm btn-block" style="margin-bottom: 8px;" onclick="doFetchModels()">🔄 내 키로 사용 가능한 모델 불러오기</button>
+        <div id="api-status-box" style="display:none; font-size:12px; padding:8px 10px; border-radius:8px; margin-bottom:10px; line-height:1.45; word-break:break-word;"></div>
+
+        <div class="field">
+          <label for="set-model">AI 인식 모델 (좋은 모델 → 대안 순)</label>
+          <select id="set-model" class="select" onchange="saveSetting('gemini_model', this.value)">
+            <option value="gemini-helium">1순위 · Gemini Helium (최신 · 무료 지원 · 추천)</option>
+            <option value="gemini-4-hydrogen">2순위 · Gemini 4 Hydrogen (무료 지원)</option>
+            <option value="gemini-3.8-flash">3순위 · Gemini 3.8 Flash (무료 지원)</option>
+            <option value="gemini-3.6-flash">4순위 · Gemini 3.6 Flash (무료 지원)</option>
+            <option value="gemini-3.5-flash-lite">5순위 · Gemini 3.5 Flash-Lite (초고속 · 무료)</option>
+            <option value="gemini-4-neon">유료 · Gemini 4 Neon (고정밀)</option>
+            <option value="gemini-4-carbon">유료 · Gemini 4 Carbon (최상위)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="set-thinking">AI 분석 속도 / 정밀도</label>
+          <select id="set-thinking" class="select" onchange="saveSetting('thinking_level', this.value)">
+            <option value="LOW">빠름 · 권장 (LOW — 약 2~3초, 정확도 우수)</option>
+            <option value="MINIMAL">초고속 (MINIMAL — 약 1~2초, 또렷한 글씨용)</option>
+            <option value="MEDIUM">균형 (MEDIUM — 약 4~6초)</option>
+            <option value="HIGH">초정밀 (HIGH — 느림, 심한 악필 재분석용)</option>
+          </select>
+        </div>
+
+        <div class="toggle-row" style="border-top:1px solid #F3F4F6; padding-top:8px;">
+          <div>
+            <div style="font-weight:600; font-size:13px;">한도 초과 시 상위→하위 모델 자동 전환</div>
+            <div class="help-text">선택 모델 한도(429) 도달 시 사용 가능한 모델 중 <b>더 나은 모델 순</b>(Helium → Hydrogen → 3.8 Flash → 3.6 Flash → 3.5 Flash-Lite)으로 자동 전환합니다.</div>
+          </div>
+          <input id="set-fallback" type="checkbox" style="width:20px; height:20px;" onchange="saveSetting('auto_fallback', this.checked ? 'true' : 'false')" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🔒 촬영 &amp; 개인 사진 보호 설정</span></div>
+        <div class="toggle-row">
+          <div>
+            <div style="font-weight:600; font-size:13px;">촬영·불러오기 즉시 AI 자동 분석</div>
+            <div class="help-text">끄면 사진만 모아두고 나중에 한꺼번에 분석</div>
+          </div>
+          <input id="set-auto" type="checkbox" style="width:20px; height:20px;" onchange="saveSetting('auto_analyze', this.checked ? 'true' : 'false')" />
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div style="font-weight:600; font-size:13px;">연속 촬영 모드</div>
+            <div class="help-text">찍고 확인하면 바로 다음 촬영 창 오픈 (뒤로가기로 종료)</div>
+          </div>
+          <input id="set-cont" type="checkbox" style="width:20px; height:20px;" onchange="saveSetting('continuous_camera', this.checked ? 'true' : 'false')" />
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div style="font-weight:600; font-size:13px;">개인 갤러리(사진첩)에도 복사 백업</div>
+            <div class="help-text">끄면 개인 사진첩에 안 섞이고 앱 내부에만 안전 보관</div>
+          </div>
+          <input id="set-gal" type="checkbox" style="width:20px; height:20px;" onchange="saveSetting('save_to_gallery', this.checked ? 'true' : 'false')" />
+        </div>
+        <div style="margin-top:10px;">
+          <div style="font-size:12px; font-weight:600; color:var(--muted); margin-bottom:5px;">축의금 전용 폴더: <span id="set-folder-label" style="color:var(--primary);">미지정</span></div>
+          <button type="button" class="btn btn-sm btn-block" onclick="doPickDedicatedFolder()">📁 축의금 전용 폴더 지정/변경</button>
+          <div class="help-text">전용 폴더 1개를 지정해 두면, 개인 사진첩을 열지 않고 그 폴더에 넣은 사진만 한 번에 가져옵니다.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>데이터 관리</span></div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 7px;">
+          <button type="button" class="btn btn-sm" onclick="doExportCsv(false)">CSV 저장</button>
+          <button type="button" class="btn btn-sm" onclick="doLoadSample()">신부측 샘플 넣기</button>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 7px;">
+          <button type="button" class="btn btn-sm btn-danger" onclick="doClearEntries()">축의금 명단 비우기</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="doClearGuestbook()">방명록 비우기</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🔄 앱 업데이트 &amp; 정보</span>
+          <span style="font-size:11.5px; color:var(--muted);">현재 v1.3.0</span>
+        </div>
+        <div id="update-status-box" style="display:none; font-size:12px; padding:8px 10px; border-radius:8px; margin-bottom:8px; line-height:1.45;"></div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 7px;">
+          <button type="button" class="btn btn-sm btn-primary" onclick="doCheckUpdate(false)">새 버전 확인</button>
+          <button type="button" class="btn btn-sm" onclick="openGithubRepo()">GitHub 열기</button>
+        </div>
+        <div class="help-text" style="margin-top:6px;">새 버전이 출시되면 상단 알림에서 바로 APK를 다운받아 기존 데이터를 유지한 채 업데이트할 수 있습니다.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 4-Tab Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button id="nav-photos" type="button" class="nav-btn active" onclick="switchTab('photos')">
+      <span class="ico">📸</span>
+      <span>촬영·인식</span>
+      <span id="badge-pending" class="nav-badge" style="display:none;">0</span>
+    </button>
+    <button id="nav-ledger" type="button" class="nav-btn" onclick="switchTab('ledger')">
+      <span class="ico">📋</span>
+      <span>명단·엑셀</span>
+      <span id="badge-review" class="nav-badge" style="display:none; background:#F59E0B;">0</span>
+    </button>
+    <button id="nav-check" type="button" class="nav-btn" onclick="switchTab('check')">
+      <span class="ico">🔍</span>
+      <span>대조·정산</span>
+      <span id="badge-fuzzy" class="nav-badge" style="display:none; background:#D97706;">0</span>
+    </button>
+    <button id="nav-settings" type="button" class="nav-btn" onclick="switchTab('settings')">
+      <span class="ico">⚙️</span>
+      <span>설정</span>
+    </button>
+  </nav>
+
+  <!-- Entry Add/Edit Modal -->
+  <div id="entry-modal" class="modal-bg" onclick="if(event.target===this) closeEntryModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div id="modal-title" class="modal-title">축의금 입력</div>
+        <button type="button" class="btn btn-sm" onclick="closeEntryModal()">닫기</button>
+      </div>
+      <form id="entry-form" onsubmit="submitEntry(event)">
+        <input id="m-id" type="hidden" />
+        <input id="m-photo-id" type="hidden" />
+
+        <div id="m-photo-bar" style="display:none; margin-bottom:10px;">
+          <button type="button" class="btn btn-sm btn-block" onclick="openLinkedPhoto()">🖼️ 이 항목의 원본 사진 확대 보기</button>
+        </div>
+
+        <div class="field">
+          <label>누구 손님 (구분)</label>
+          <div id="modal-group-chips" class="quick-chips"></div>
+          <input id="m-group" type="hidden" value="미분류" />
+        </div>
+
+        <div style="display:grid; grid-template-columns: 82px 1fr; gap: 8px;">
+          <div class="field">
+            <label for="m-no">번호</label>
+            <input id="m-no" type="number" min="1" class="input tabular" required />
+          </div>
+          <div class="field">
+            <label for="m-name">성함 *</label>
+            <input id="m-name" type="text" class="input" placeholder="홍길동" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="m-org">소속 / 관계 (안 적혀 있으면 비워두세요)</label>
+          <input id="m-org" type="text" class="input" placeholder="예: 대학 동기, OO회사" />
+        </div>
+
+        <div class="field">
+          <label for="m-amount">금액 (원) *</label>
+          <input id="m-amount" type="text" inputmode="numeric" class="input tabular" placeholder="100,000" required oninput="formatAmountInput(this)" />
+          <div class="quick-chips">
+            <button type="button" class="chip" onclick="setQuickAmount(30000)">3만</button>
+            <button type="button" class="chip" onclick="setQuickAmount(50000)">5만</button>
+            <button type="button" class="chip" onclick="setQuickAmount(100000)">10만</button>
+            <button type="button" class="chip" onclick="setQuickAmount(150000)">15만</button>
+            <button type="button" class="chip" onclick="setQuickAmount(200000)">20만</button>
+            <button type="button" class="chip" onclick="setQuickAmount(300000)">30만</button>
+            <button type="button" class="chip" onclick="setQuickAmount(500000)">50만</button>
+            <button type="button" class="chip" onclick="setQuickAmount(1000000)">100만</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="m-note">비고</label>
+          <input id="m-note" type="text" class="input" placeholder="예: 대리 전달, 계좌이체" />
+        </div>
+
+        <div class="toggle-row" style="margin-bottom: 12px; border:none;">
+          <label for="m-review" style="font-size:13px; font-weight:600; color:var(--warn-text);">⚠️ 확인 필요 (글씨·금액 애매함)</label>
+          <input id="m-review" type="checkbox" style="width:20px; height:20px;" />
+        </div>
+
+        <div style="display:flex; gap: 8px;">
+          <button id="m-delete-btn" type="button" class="btn btn-danger" style="display:none;" onclick="deleteCurrentEntry()">삭제</button>
+          <button type="submit" class="btn btn-primary" style="flex:1;">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Guestbook Add/Edit Modal -->
+  <div id="gb-modal" class="modal-bg" onclick="if(event.target===this) closeGbModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div id="gb-modal-title" class="modal-title">방명록 항목 입력</div>
+        <button type="button" class="btn btn-sm" onclick="closeGbModal()">닫기</button>
+      </div>
+      <form onsubmit="submitGb(event)">
+        <input id="gb-id" type="hidden" />
+        <div class="field">
+          <label for="gb-name">성함 *</label>
+          <input id="gb-name" type="text" class="input" required placeholder="홍길동" />
+        </div>
+        <div class="field">
+          <label for="gb-org">소속 / 관계</label>
+          <input id="gb-org" type="text" class="input" placeholder="예: 대학 동기" />
+        </div>
+        <div class="field">
+          <label for="gb-note">비고</label>
+          <input id="gb-note" type="text" class="input" placeholder="예: 동반 2인, 계좌이체" />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="gb-del-btn" type="button" class="btn btn-danger" style="display:none;" onclick="deleteCurrentGb()">삭제</button>
+          <button type="submit" class="btn btn-primary" style="flex:1;">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Fullscreen Photo Viewer -->
+  <div id="photo-viewer" class="viewer-bg">
+    <div class="viewer-bar">
+      <span id="viewer-title">사진 보기</span>
+      <button type="button" class="viewer-btn" onclick="closeViewer()">닫기 ✕</button>
+    </div>
+    <div class="viewer-stage">
+      <img id="viewer-img" alt="원본 사진" />
+    </div>
+    <div class="viewer-controls">
+      <button type="button" class="viewer-btn" onclick="zoomViewer(-0.35)">축소 -</button>
+      <button type="button" class="viewer-btn" onclick="zoomViewer(0.35)">확대 +</button>
+      <button type="button" class="viewer-btn" onclick="rotateViewer()">90° 회전</button>
+      <button type="button" class="viewer-btn" onclick="resetViewer()">원본크기</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const hasNative = typeof window.AndroidApp !== 'undefined';
+    const GROUPS = ['미분류', '신부 본인', '신부 부친', '신부 모친', '형제·친척'];
+
+    let appState = { settings: {}, entries: [], guestbook: [], photos: [], nextNo: 1 };
+    let thumbCache = {};
+    let currentTab = 'photos';
+    let currentCheckSub = 'gb';
+    let capturePhotoType = 'ENVELOPE';
+    let captureGroup = '신부 본인';
+    let ledgerGroupFilter = 'ALL';
+    let vZoom = 1, vRot = 0;
+
+    function fmt(n) { return (Number(n) || 0).toLocaleString('ko-KR'); }
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function normName(s) { return String(s || '').replace(/\s+/g, ''); }
+    function isOneCharDiff(a, b) {
+      const x = normName(a), y = normName(b);
+      if (!x || !y || x === y || x.length !== y.length || x.length < 2 || x.length > 4) return false;
+      let diff = 0;
+      for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) diff++;
+      return diff === 1;
+    }
+
+    function toast(msg) {
+      if (!msg) return;
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function refreshState() {
+      if (!hasNative) return;
+      try {
+        appState = JSON.parse(window.AndroidApp.getStateJson());
+      } catch (e) { return; }
+      renderAll();
+    }
+
+    function showApiStatus(ok, text) {
+      const box = document.getElementById('api-status-box');
+      if (!box) return;
+      box.style.display = 'block';
+      box.style.background = ok ? 'var(--ok-bg)' : 'var(--err-bg)';
+      box.style.color = ok ? 'var(--ok-text)' : 'var(--err-text)';
+      box.textContent = (ok ? '✅ ' : '❌ ') + text;
+    }
+
+    function applyFetchedModels(jsonStr) {
+      try {
+        const list = JSON.parse(jsonStr);
+        if (!Array.isArray(list) || list.length === 0) {
+          showApiStatus(false, '사용 가능한 Gemini 모델을 찾지 못했습니다.');
+          return;
+        }
+        const rankOrder = [
+          'gemini-helium', 'gemini-4-helium', 'gemini-4-hydrogen',
+          'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite',
+          'gemini-4-neon', 'gemini-4-carbon'
+        ];
+        const rankOf = (id) => {
+          const i = rankOrder.indexOf(id);
+          return i >= 0 ? i : 100;
+        };
+        list.sort((a, b) => rankOf(a.id) - rankOf(b.id) || a.id.localeCompare(b.id));
+
+        const sel = document.getElementById('set-model');
+        const prev = sel.value || (appState.settings && appState.settings.gemini_model) || 'gemini-helium';
+        sel.innerHTML = '';
+        list.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = (m.label && m.label !== m.id) ? `${m.label} (${m.id})` : m.id;
+          sel.appendChild(opt);
+        });
+        if (list.some(m => m.id === prev)) sel.value = prev;
+        else if (list.some(m => m.id === 'gemini-helium')) sel.value = 'gemini-helium';
+        else if (list.some(m => m.id === 'gemini-4-helium')) sel.value = 'gemini-4-helium';
+        if (hasNative) window.AndroidApp.saveSetting('gemini_model', sel.value);
+        showApiStatus(true, `사용 가능한 모델 ${list.length}개를 좋은 모델 순으로 불러왔습니다. (선택: ${sel.value})`);
+      } catch (e) {
+        showApiStatus(false, '모델 목록 해석 실패');
+      }
+    }
+
+    let latestUpdateInfo = null;
+    function showUpdateStatus(ok, text) {
+      const box = document.getElementById('update-status-box');
+      if (!box) return;
+      box.style.display = 'block';
+      box.style.background = ok ? 'var(--ok-bg)' : 'var(--err-bg)';
+      box.style.color = ok ? 'var(--ok-text)' : 'var(--err-text)';
+      box.textContent = text;
+    }
+    function doCheckUpdate(silent) {
+      if (!hasNative) return;
+      if (!silent) toast('GitHub에서 최신 버전을 확인 중...');
+      window.AndroidApp.checkAppUpdate(!!silent);
+    }
+    function doDownloadUpdate() {
+      if (!hasNative) return;
+      const url = (latestUpdateInfo && latestUpdateInfo.apkUrl)
+        ? latestUpdateInfo.apkUrl
+        : 'https://github.com/Ghee99/wedding-desk-app/releases/latest';
+      window.AndroidApp.openExternalUrl(url);
+    }
+    function openGithubRepo() {
+      if (hasNative) window.AndroidApp.openExternalUrl('https://github.com/Ghee99/wedding-desk-app');
+    }
+
+    window.onNativeEvent = function(type, msg) {
+      refreshState();
+      if (type === 'apiTestOk') { showApiStatus(true, msg); toast('✅ ' + msg); }
+      else if (type === 'apiTestFail') { showApiStatus(false, msg); toast('❌ ' + msg); }
+      else if (type === 'modelsLoaded') { applyFetchedModels(msg); toast('모델 목록 업데이트 완료'); }
+      else if (type === 'updateAvailable') {
+        try {
+          latestUpdateInfo = JSON.parse(msg);
+          const tag = latestUpdateInfo.tag || '새 버전';
+          document.getElementById('update-banner-text').textContent = `🎉 새 버전(${tag})이 출시되었습니다!`;
+          document.getElementById('update-banner').style.display = 'flex';
+          showUpdateStatus(true, `🎉 새 버전 ${tag}이 있습니다! 위 [업데이트] 버튼을 눌러 설치하세요.`);
+          toast(`🎉 새 버전(${tag})이 출시되었습니다!`);
+        } catch (e) {}
+      } else if (type === 'updateUpToDate') {
+        showUpdateStatus(true, '✅ ' + msg);
+        toast('✅ ' + msg);
+      } else if (type === 'updateError') {
+        showUpdateStatus(false, '❌ ' + msg);
+        toast('❌ ' + msg);
+      } else if (msg) { toast(msg); }
+    };
+
+    window.handleAndroidBack = function() {
+      if (document.getElementById('photo-viewer').classList.contains('open')) { closeViewer(); return true; }
+      if (document.getElementById('entry-modal').classList.contains('open')) { closeEntryModal(); return true; }
+      if (document.getElementById('gb-modal').classList.contains('open')) { closeGbModal(); return true; }
+      if (currentTab !== 'photos') { switchTab('photos'); return true; }
+      return false;
+    };
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['photos', 'ledger', 'check', 'settings'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+    }
+
+    function setCheckSub(sub) {
+      currentCheckSub = sub;
+      document.getElementById('sub-gb').classList.toggle('active', sub === 'gb');
+      document.getElementById('sub-cash').classList.toggle('active', sub === 'cash');
+      document.getElementById('check-gb-pane').style.display = sub === 'gb' ? 'block' : 'none';
+      document.getElementById('check-cash-pane').style.display = sub === 'cash' ? 'block' : 'none';
+    }
+
+    function setPhotoMode(mode) {
+      capturePhotoType = mode;
+      document.getElementById('ptype-env').classList.toggle('active', mode === 'ENVELOPE');
+      document.getElementById('ptype-gb').classList.toggle('active', mode === 'GUESTBOOK');
+      document.getElementById('capture-group-box').style.display = mode === 'ENVELOPE' ? 'block' : 'none';
+      document.getElementById('cam-btn-title').textContent = mode === 'ENVELOPE' ? '📷 봉투 촬영' : '📷 방명록 촬영';
+    }
+
+    function setCaptureGroup(g) {
+      captureGroup = g;
+      renderCaptureGroupPills();
+    }
+
+    function renderCaptureGroupPills() {
+      document.getElementById('capture-group-pills').innerHTML = GROUPS.map(g =>
+        `<button type="button" class="pill ${captureGroup === g ? 'active' : ''}" onclick="setCaptureGroup('${g}')">${g}</button>`
+      ).join('');
+    }
+
+    // Cross-Check Analysis Engine
+    function computeCrossCheck() {
+      const entries = appState.entries || [];
+      const gb = appState.guestbook || [];
+      const gbMap = new Map();
+      gb.forEach(g => {
+        const k = normName(g.name);
+        if (k && !gbMap.has(k)) gbMap.set(k, g);
+      });
+      const envSet = new Set(entries.map(e => normName(e.name)).filter(Boolean));
+
+      const matched = [];
+      const fuzzy = [];
+      const envOnly = [];
+      const entryStatusMap = new Map();
+
+      entries.forEach(e => {
+        const k = normName(e.name);
+        if (gb.length === 0) {
+          entryStatusMap.set(e.id, { type: 'none' });
+          return;
+        }
+        if (gbMap.has(k)) {
+          matched.push(e);
+          entryStatusMap.set(e.id, { type: 'match', gb: gbMap.get(k) });
+        } else {
+          const cand = gb.find(g => isOneCharDiff(e.name, g.name));
+          if (cand) {
+            fuzzy.push({ entry: e, gb: cand });
+            entryStatusMap.set(e.id, { type: 'fuzzy', gb: cand });
+          } else {
+            envOnly.push(e);
+            entryStatusMap.set(e.id, { type: 'envonly' });
+          }
+        }
+      });
+
+      const gbOnly = gb.filter(g => {
+        const k = normName(g.name);
+        if (envSet.has(k)) return false;
+        return !fuzzy.some(f => f.gb.id === g.id);
+      });
+
+      return { matched, fuzzy, envOnly, gbOnly, entryStatusMap };
+    }
+
+    function renderAll() {
+      const s = appState.settings || {};
+      const entries = appState.entries || [];
+      const photos = appState.photos || [];
+      const cc = computeCrossCheck();
+
+      const total = entries.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const reviewCnt = entries.filter(e => e.needsReview).length;
+      const pendingCnt = photos.filter(p => p.status === 'PENDING' || p.status === 'ERROR').length;
+
+      document.getElementById('hdr-title').textContent = s.event_title || '신부측 결혼식 축의금 명단';
+      document.getElementById('st-count').textContent = fmt(entries.length);
+      document.getElementById('st-total').textContent = fmt(total);
+      document.getElementById('st-review').textContent = fmt(reviewCnt);
+
+      const bp = document.getElementById('badge-pending');
+      bp.style.display = pendingCnt > 0 ? 'block' : 'none';
+      bp.textContent = pendingCnt;
+
+      const br = document.getElementById('badge-review');
+      br.style.display = reviewCnt > 0 ? 'block' : 'none';
+      br.textContent = reviewCnt;
+
+      const bf = document.getElementById('badge-fuzzy');
+      bf.style.display = cc.fuzzy.length > 0 ? 'block' : 'none';
+      bf.textContent = cc.fuzzy.length;
+
+      // Banners & Camera sublabels
+      const hasKey = !!(s.gemini_api_key && s.gemini_api_key.trim());
+      document.getElementById('apikey-banner').style.display = hasKey ? 'none' : 'flex';
+      const pb = document.getElementById('pending-banner');
+      pb.style.display = pendingCnt > 0 ? 'flex' : 'none';
+      document.getElementById('pending-text').textContent = `분석 대기·오류 사진 ${pendingCnt}장`;
+
+      const isCont = s.continuous_camera === 'true';
+      document.getElementById('quick-continuous').checked = isCont;
+      document.getElementById('cam-btn-sub').textContent = isCont ? '연속 촬영 ON (뒤로가기로 종료)' : '개인 사진첩 노출 없음';
+
+      const folderName = s.dedicated_folder_name || '';
+      document.getElementById('folder-btn-sub').textContent = folderName ? `폴더: ${folderName}` : '전용 폴더 1회 지정';
+      document.getElementById('set-folder-label').textContent = folderName || '미지정';
+
+      // Settings fields
+      if (document.activeElement.id !== 'set-title') document.getElementById('set-title').value = s.event_title || '';
+      if (document.activeElement.id !== 'set-apikey') document.getElementById('set-apikey').value = s.gemini_api_key || '';
+      const sel = document.getElementById('set-model');
+      const curModel = s.gemini_model || 'gemini-helium';
+      if (![...sel.options].some(o => o.value === curModel)) {
+        const opt = document.createElement('option');
+        opt.value = curModel; opt.textContent = curModel; sel.appendChild(opt);
+      }
+      sel.value = curModel;
+      document.getElementById('set-thinking').value = s.thinking_level || 'LOW';
+      document.getElementById('set-fallback').checked = s.auto_fallback !== 'false';
+      document.getElementById('set-auto').checked = s.auto_analyze !== 'false';
+      document.getElementById('set-cont').checked = isCont;
+      document.getElementById('set-gal').checked = s.save_to_gallery === 'true';
+
+      renderCaptureGroupPills();
+      renderPhotos();
+      renderLedger(cc);
+      renderCrossCheck(cc);
+      renderCashCheck(total);
+    }
+
+    function renderPhotos() {
+      const photos = appState.photos || [];
+      const box = document.getElementById('photo-list');
+      if (photos.length === 0) {
+        box.innerHTML = `<div class="empty-box">
+          <strong>아직 찍거나 불러온 사진이 없습니다</strong>
+          위에서 [봉투 촬영] 또는 [방명록 촬영]을 눌러 시작하세요.<br/>
+          찍은 사진은 개인 사진첩에 섞이지 않고 안전하게 보관됩니다.
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = photos.map(p => {
+        let badgeCls = 'b-pending', badgeTxt = '대기중';
+        if (p.status === 'PROCESSING') { badgeCls = 'b-proc'; badgeTxt = 'AI 읽는 중...'; }
+        else if (p.status === 'DONE') { badgeCls = 'b-done'; badgeTxt = `완료 (${p.itemCount}건)`; }
+        else if (p.status === 'ERROR') { badgeCls = 'b-err'; badgeTxt = '오류'; }
+
+        const isGb = p.photoType === 'GUESTBOOK';
+        const typeBadge = isGb
+          ? '<span class="badge b-gb">방명록</span>'
+          : `<span class="badge b-grp">${esc(p.defaultGroup || '미분류')}</span>`;
+
+        const cached = thumbCache[p.id] || '';
+        const actionLabel = p.status === 'DONE' ? '재분석' : 'AI 분석';
+
+        return `<div class="photo-card">
+          <img id="thumb-${p.id}" class="photo-thumb" src="${cached}" alt="" onclick="openViewer(${p.id}, '${esc(p.displayName)}')" />
+          <div class="photo-info">
+            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+              ${typeBadge}
+              <span class="badge ${badgeCls}">${badgeTxt}</span>
+              <span class="photo-name">${esc(p.displayName)}</span>
+            </div>
+            <div class="photo-meta">${esc(p.statusMsg || '')} · ${esc((p.createdAt || '').slice(5, 16))}</div>
+            <div class="photo-actions">
+              <button type="button" class="btn btn-xs" onclick="openViewer(${p.id}, '${esc(p.displayName)}')">확대</button>
+              <button type="button" class="btn btn-xs btn-primary" onclick="doAnalyzeOne(${p.id}, ${p.status === 'DONE'})">${actionLabel}</button>
+              <button type="button" class="btn btn-xs btn-danger" onclick="doDeletePhoto(${p.id})">삭제</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      photos.forEach(p => {
+        if (!thumbCache[p.id] && hasNative) {
+          setTimeout(() => {
+            try {
+              const url = window.AndroidApp.getPhotoDataUrl(p.id, 180);
+              if (url) {
+                thumbCache[p.id] = url;
+                const img = document.getElementById('thumb-' + p.id);
+                if (img) img.src = url;
+              }
+            } catch (e) {}
+          }, 10);
+        }
+      });
+    }
+
+    function setLedgerGroupFilter(g) {
+      ledgerGroupFilter = g;
+      renderLedger();
+    }
+
+    function renderLedger(ccArg) {
+      const cc = ccArg || computeCrossCheck();
+      const entries = appState.entries || [];
+
+      // Group filter pills with counts
+      const grpCounts = { ALL: entries.length };
+      GROUPS.forEach(g => grpCounts[g] = 0);
+      entries.forEach(e => { const g = e.guestGroup || '미분류'; grpCounts[g] = (grpCounts[g] || 0) + 1; });
+
+      document.getElementById('ledger-group-pills').innerHTML =
+        `<button type="button" class="pill ${ledgerGroupFilter === 'ALL' ? 'active' : ''}" onclick="setLedgerGroupFilter('ALL')">전체 (${grpCounts.ALL})</button>` +
+        GROUPS.map(g =>
+          `<button type="button" class="pill ${ledgerGroupFilter === g ? 'active' : ''}" onclick="setLedgerGroupFilter('${g}')">${g} (${grpCounts[g] || 0})</button>`
+        ).join('');
+
+      const q = (document.getElementById('search-q').value || '').trim().toLowerCase();
+      const fm = document.getElementById('filter-mode').value;
+      const sm = document.getElementById('sort-mode').value;
+
+      let list = entries.filter(e => {
+        if (ledgerGroupFilter !== 'ALL' && (e.guestGroup || '미분류') !== ledgerGroupFilter) return false;
+        if (fm === 'review' && !e.needsReview) return false;
+        if (fm === 'unmatched') {
+          const st = cc.entryStatusMap.get(e.id);
+          if (!st || st.type !== 'envonly') return false;
+        }
+        if (!q) return true;
+        return String(e.no).includes(q)
+          || (e.name || '').toLowerCase().includes(q)
+          || (e.guestGroup || '').toLowerCase().includes(q)
+          || (e.org || '').toLowerCase().includes(q)
+          || (e.note || '').toLowerCase().includes(q);
+      });
+
+      list.sort((a, b) => {
+        if (sm === 'no-asc') return a.no - b.no;
+        if (sm === 'no-desc') return b.no - a.no || b.id - a.id;
+        if (sm === 'amt-desc') return b.amount - a.amount || a.no - b.no;
+        return 0;
+      });
+
+      const box = document.getElementById('entry-list');
+      if (list.length === 0) {
+        box.innerHTML = `<div class="empty-box">
+          <strong>표시할 축의금 내역이 없습니다</strong>
+          촬영·인식 탭에서 봉투 사진을 분석하거나<br/>우측 상단 [+ 추가]로 직접 입력해 보세요.
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(e => {
+        const st = cc.entryStatusMap.get(e.id) || { type: 'none' };
+        let gbBadge = '';
+        if (st.type === 'match') gbBadge = '<span class="badge b-done">방명록 일치</span>';
+        else if (st.type === 'fuzzy') gbBadge = `<span class="badge b-warn">유사:${esc(st.gb.name)}</span>`;
+        else if (st.type === 'envonly') gbBadge = '<span class="badge b-pending">대리추정</span>';
+
+        const subParts = [];
+        if (e.org) subParts.push(e.org);
+        if (e.note) subParts.push(e.note);
+        const subText = subParts.length ? subParts.join(' · ') : '소속 미기재';
+
+        return `<div class="entry-card ${e.needsReview ? 'review' : ''}" onclick="openEntryModal(${e.id})">
+          <div class="entry-left">
+            <div class="entry-no tabular">${e.no}</div>
+            <div class="entry-main">
+              <div class="entry-name-row">
+                <span class="entry-name">${esc(e.name)}</span>
+                <span class="badge b-grp">${esc(e.guestGroup || '미분류')}</span>
+                ${gbBadge}
+                ${e.needsReview ? '<span class="badge b-warn">확인</span>' : ''}
+              </div>
+              <div class="entry-sub">${esc(subText)}</div>
+            </div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-amt tabular">${fmt(e.amount)}원</div>
+            ${e.photoId > 0 ? '<div style="font-size:10.5px; color:var(--accent); margin-top:2px;">📷 원본사진</div>' : ''}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderCrossCheck(cc) {
+      document.getElementById('cc-match').textContent = fmt(cc.matched.length);
+      document.getElementById('cc-fuzzy').textContent = fmt(cc.fuzzy.length);
+      document.getElementById('cc-envonly').textContent = fmt(cc.envOnly.length);
+      document.getElementById('cc-gbonly').textContent = fmt(cc.gbOnly.length);
+
+      // 1. Fuzzy matches (1-char handwriting typo detector)
+      const fBox = document.getElementById('fuzzy-section');
+      if (cc.fuzzy.length > 0) {
+        fBox.innerHTML = `<div class="card" style="border-color:#F59E0B; background:#FFFBEB;">
+          <div class="card-title" style="color:#92400E;"><span>🔍 손글씨 오타 의심 (1글자 차이) — 원터치 교정</span></div>
+          ${cc.fuzzy.map(f => `
+            <div style="padding:8px 0; border-top:1px solid #FDE68A;">
+              <div style="font-size:13px; font-weight:700;">
+                봉투 #${f.entry.no} <span style="color:var(--err-text);">${esc(f.entry.name)}</span>
+                ↔ 방명록 <span style="color:var(--ok-text);">${esc(f.gb.name)}</span>
+                ${f.gb.org ? `<span style="font-size:11.5px; font-weight:400; color:var(--muted);">(${esc(f.gb.org)})</span>` : ''}
+              </div>
+              <div style="display:flex; gap:6px; margin-top:6px;">
+                <button type="button" class="btn btn-xs btn-ok" onclick="doApplyGbMatch(${f.entry.id}, '${esc(f.gb.name)}', '${esc(f.gb.org || '')}')">'${esc(f.gb.name)}'(으)로 교정</button>
+                ${f.entry.photoId > 0 ? `<button type="button" class="btn btn-xs" onclick="openViewer(${f.entry.photoId}, '봉투 #${f.entry.no} 원본')">봉투 사진</button>` : ''}
+                ${f.gb.photoId > 0 ? `<button type="button" class="btn btn-xs" onclick="openViewer(${f.gb.photoId}, '방명록 원본')">방명록 사진</button>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>`;
+      } else {
+        fBox.innerHTML = '';
+      }
+
+      // 2. Envelope only (likely proxy delivery)
+      const eoBox = document.getElementById('envonly-section');
+      if (cc.envOnly.length > 0) {
+        eoBox.innerHTML = `<div class="card">
+          <div class="card-title"><span>📨 봉투만 있음 (대리 전달 추정 · ${cc.envOnly.length}명)</span></div>
+          ${cc.envOnly.map(e => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-top:1px solid #F3F4F6; font-size:13px;" onclick="openEntryModal(${e.id})">
+              <div><b>#${e.no} ${esc(e.name)}</b> <span class="badge b-grp">${esc(e.guestGroup)}</span> <span style="color:var(--muted); font-size:11.5px;">${esc(e.note || e.org || '')}</span></div>
+              <div class="tabular" style="font-weight:700; color:var(--primary);">${fmt(e.amount)}원</div>
+            </div>
+          `).join('')}
+        </div>`;
+      } else {
+        eoBox.innerHTML = '';
+      }
+
+      // 3. Guestbook only (bank transfer / companion / missing envelope check)
+      const goBox = document.getElementById('gbonly-section');
+      if (cc.gbOnly.length > 0) {
+        goBox.innerHTML = `<div class="card">
+          <div class="card-title"><span>📝 방명록만 있음 (계좌이체·동반·누락 확인 · ${cc.gbOnly.length}명)</span></div>
+          ${cc.gbOnly.map(g => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-top:1px solid #F3F4F6; font-size:13px;" onclick="openGbModal(${g.id})">
+              <div><b>${esc(g.name)}</b> <span style="color:var(--muted); font-size:11.5px;">${esc(g.org || '')} ${esc(g.note || '')}</span></div>
+              <span class="badge b-gb">봉투 없음</span>
+            </div>
+          `).join('')}
+        </div>`;
+      } else {
+        goBox.innerHTML = '';
+      }
+
+      // 4. Full Guestbook List
+      const gb = appState.guestbook || [];
+      document.getElementById('gb-total-cnt').textContent = fmt(gb.length);
+      const gbBox = document.getElementById('gb-list');
+      if (gb.length === 0) {
+        gbBox.innerHTML = `<div style="font-size:12px; color:var(--muted); padding:10px 0;">
+          아직 등록된 방명록이 없습니다.<br/>[촬영·인식] 탭에서 <b>📖 방명록 (대조용)</b>을 선택해 사진을 찍으면 자동으로 대조됩니다.
+        </div>`;
+      } else {
+        gbBox.innerHTML = gb.map(g => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-top:1px solid #F3F4F6; font-size:13px;" onclick="openGbModal(${g.id})">
+            <div><span style="color:var(--muted); font-size:11.5px; margin-right:6px;">${g.no}</span><b>${esc(g.name)}</b> <span style="color:var(--muted); font-size:12px;">${esc(g.org || '')}</span></div>
+            <span style="font-size:11.5px; color:var(--muted);">${esc(g.note || '수정')}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderCashCheck(ledgerTotal) {
+      const s = appState.settings || {};
+      const c50 = Number(s.cash_50000 || 0);
+      const c10 = Number(s.cash_10000 || 0);
+      const c5 = Number(s.cash_5000 || 0);
+      const c1 = Number(s.cash_1000 || 0);
+      const chk = Number(s.cash_check || 0);
+      const trf = Number(s.cash_transfer || 0);
+
+      if (document.activeElement.id !== 'c-50000') document.getElementById('c-50000').value = c50 || '';
+      if (document.activeElement.id !== 'c-10000') document.getElementById('c-10000').value = c10 || '';
+      if (document.activeElement.id !== 'c-5000') document.getElementById('c-5000').value = c5 || '';
+      if (document.activeElement.id !== 'c-1000') document.getElementById('c-1000').value = c1 || '';
+      if (document.activeElement.id !== 'c-check') document.getElementById('c-check').value = chk ? fmt(chk) : '';
+      if (document.activeElement.id !== 'c-transfer') document.getElementById('c-transfer').value = trf ? fmt(trf) : '';
+
+      document.getElementById('cv-50000').textContent = fmt(c50 * 50000) + '원';
+      document.getElementById('cv-10000').textContent = fmt(c10 * 10000) + '원';
+      document.getElementById('cv-5000').textContent = fmt(c5 * 5000) + '원';
+      document.getElementById('cv-1000').textContent = fmt(c1 * 1000) + '원';
+
+      const actual = c50 * 50000 + c10 * 10000 + c5 * 5000 + c1 * 1000 + chk + trf;
+      const diff = actual - ledgerTotal;
+      document.getElementById('cash-actual-total').textContent = fmt(actual) + '원';
+      document.getElementById('cash-ledger-total').textContent = fmt(ledgerTotal) + '원';
+
+      const banner = document.getElementById('cash-diff-banner');
+      if (actual === 0 && ledgerTotal === 0) {
+        banner.className = 'banner banner-info';
+        banner.textContent = '권종별 지폐 매수를 입력하면 명단 장부 총합과 자동 대조합니다.';
+      } else if (diff === 0) {
+        banner.className = 'banner banner-ok';
+        banner.innerHTML = '<b>✅ 시재 완벽 일치!</b> <span>실제 금액과 장부 합계가 정확히 같습니다.</span>';
+      } else if (diff > 0) {
+        banner.className = 'banner banner-warn';
+        banner.innerHTML = `<b>⚠️ +${fmt(diff)}원 차이</b> <span>장부보다 실제 현금이 ${fmt(diff)}원 더 많습니다.</span>`;
+      } else {
+        banner.className = 'banner banner-err';
+        banner.innerHTML = `<b>⚠️ ${fmt(diff)}원 부족</b> <span>장부보다 실제 현금이 ${fmt(-diff)}원 적습니다.</span>`;
+      }
+
+      // Host Group Summary Table
+      const entries = appState.entries || [];
+      let rowsHtml = '';
+      let sumCnt = 0, sumAmt = 0;
+      GROUPS.forEach(g => {
+        const gList = entries.filter(e => (e.guestGroup || '미분류') === g);
+        const amt = gList.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        sumCnt += gList.length; sumAmt += amt;
+        rowsHtml += `<tr><td><b>${g}</b></td><td class="num tabular">${fmt(gList.length)}명</td><td class="num tabular">${fmt(amt)}원</td></tr>`;
+      });
+      rowsHtml += `<tr style="background:#EFF6FF; font-weight:700;"><td>합계</td><td class="num tabular">${fmt(sumCnt)}명</td><td class="num tabular" style="color:var(--primary);">${fmt(sumAmt)}원</td></tr>`;
+      document.getElementById('group-summary-tbody').innerHTML = rowsHtml;
+    }
+
+    // Native Bridge Actions
+    function doTakePhoto() { if (hasNative) window.AndroidApp.takePhoto(capturePhotoType, captureGroup); }
+    function doPickPhotos() { if (hasNative) window.AndroidApp.pickPhotos(capturePhotoType, captureGroup); }
+    function doPickDedicatedFolder() { if (hasNative) window.AndroidApp.pickDedicatedFolder(); }
+    function doSyncOrPickFolder() {
+      const uri = (appState.settings && appState.settings.dedicated_folder_uri) || '';
+      if (!uri) {
+        toast('먼저 축의금 사진만 모아둘 전용 폴더 1개를 선택해 주세요.');
+        if (hasNative) window.AndroidApp.pickDedicatedFolder();
+      } else {
+        if (hasNative) window.AndroidApp.syncDedicatedFolder(capturePhotoType, captureGroup);
+      }
+    }
+    function toggleContinuous(checked) {
+      if (hasNative) {
+        window.AndroidApp.saveSetting('continuous_camera', checked ? 'true' : 'false');
+        refreshState();
+        toast(checked ? '연속 촬영 ON (뒤로가기로 종료)' : '연속 촬영 OFF');
+      }
+    }
+    function doAnalyzePending() { if (hasNative) window.AndroidApp.analyzePendingPhotos(); }
+    function doAnalyzeOne(photoId, isReanalyze) {
+      if (isReanalyze && !confirm('기존에 이 사진에서 읽은 항목을 교체하고 다시 분석할까요?')) return;
+      if (hasNative) window.AndroidApp.analyzePhoto(photoId, isReanalyze);
+    }
+    function doDeletePhoto(photoId) {
+      if (!confirm('이 사진을 앱 목록에서 삭제할까요? (이미 정리된 명단은 유지됩니다)')) return;
+      delete thumbCache[photoId];
+      if (hasNative) window.AndroidApp.deletePhoto(photoId);
+    }
+    function doApplyGbMatch(entryId, gbName, gbOrg) {
+      if (hasNative) window.AndroidApp.applyGuestbookMatch(entryId, gbName, gbOrg);
+    }
+
+    function onCashChange(key, val) {
+      const clean = String(val || '').replace(/[^0-9]/g, '') || '0';
+      if (!appState.settings) appState.settings = {};
+      appState.settings[key] = clean;
+      if (hasNative) window.AndroidApp.saveSetting(key, clean);
+      const total = (appState.entries || []).reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      renderCashCheck(total);
+    }
+    function onCashMoneyChange(key, el) {
+      const clean = el.value.replace(/[^0-9]/g, '');
+      el.value = clean ? Number(clean).toLocaleString('ko-KR') : '';
+      onCashChange(key, clean || '0');
+    }
+    function resetCashInputs() {
+      ['cash_50000','cash_10000','cash_5000','cash_1000','cash_check','cash_transfer'].forEach(k => {
+        if (appState.settings) appState.settings[k] = '0';
+        if (hasNative) window.AndroidApp.saveSetting(k, '0');
+      });
+      refreshState();
+      toast('시재 입력을 초기화했습니다.');
+    }
+
+    function saveSetting(k, v) {
+      if (hasNative) {
+        window.AndroidApp.saveSetting(k, v);
+        refreshState();
+        toast('설정이 저장되었습니다.');
+      }
+    }
+    function openAiStudio() { if (hasNative) window.AndroidApp.openExternalUrl('https://aistudio.google.com/apikey'); }
+    function doTestApiKey() {
+      const key = document.getElementById('set-apikey').value.trim();
+      const model = document.getElementById('set-model').value;
+      if (hasNative) {
+        window.AndroidApp.saveSetting('gemini_api_key', key);
+        window.AndroidApp.saveSetting('gemini_model', model);
+        toast('연결 테스트 중...');
+        window.AndroidApp.testApiKey(key, model);
+      }
+    }
+    function doFetchModels() {
+      const key = document.getElementById('set-apikey').value.trim();
+      if (!key) { showApiStatus(false, 'API 키를 먼저 입력해 주세요.'); return; }
+      if (hasNative) {
+        window.AndroidApp.saveSetting('gemini_api_key', key);
+        toast('사용 가능한 모델 목록 불러오는 중...');
+        window.AndroidApp.fetchAvailableModels(key);
+      }
+    }
+    function doExportXlsx(shareAfter) { if (hasNative) window.AndroidApp.exportXlsx(!!shareAfter); }
+    function doExportCsv(shareAfter) { if (hasNative) window.AndroidApp.exportCsv(!!shareAfter); }
+    function doLoadSample() { if (hasNative) window.AndroidApp.loadSampleData(); }
+    function doClearEntries() {
+      if (!confirm('축의금 명단을 모두 비울까요? 먼저 [엑셀 저장]으로 백업하세요.')) return;
+      if (hasNative) window.AndroidApp.clearAllEntries();
+    }
+    function doClearGuestbook() {
+      if (!confirm('방명록 명단을 모두 비울까요?')) return;
+      if (hasNative) window.AndroidApp.clearAllGuestbook();
+    }
+
+    // Entry Modal
+    function selectModalGroup(g) {
+      document.getElementById('m-group').value = g;
+      document.getElementById('modal-group-chips').innerHTML = GROUPS.map(x =>
+        `<button type="button" class="chip ${x === g ? 'selected' : ''}" onclick="selectModalGroup('${x}')">${x}</button>`
+      ).join('');
+    }
+    function openEntryModal(id) {
+      const entry = id ? (appState.entries || []).find(x => x.id === id) : null;
+      document.getElementById('modal-title').textContent = entry ? '축의금 항목 수정' : '축의금 직접 추가';
+      document.getElementById('m-id').value = entry ? entry.id : '';
+      document.getElementById('m-photo-id').value = entry ? (entry.photoId || 0) : 0;
+      selectModalGroup(entry ? (entry.guestGroup || '미분류') : captureGroup);
+      document.getElementById('m-no').value = entry ? entry.no : (appState.nextNo || 1);
+      document.getElementById('m-name').value = entry ? entry.name : '';
+      document.getElementById('m-org').value = entry ? (entry.org || '') : '';
+      document.getElementById('m-amount').value = entry ? fmt(entry.amount) : '';
+      document.getElementById('m-note').value = entry ? (entry.note || '') : '';
+      document.getElementById('m-review').checked = entry ? !!entry.needsReview : false;
+      document.getElementById('m-delete-btn').style.display = entry ? 'inline-flex' : 'none';
+      document.getElementById('m-photo-bar').style.display = (entry && entry.photoId > 0) ? 'block' : 'none';
+      document.getElementById('entry-modal').classList.add('open');
+    }
+    function closeEntryModal() { document.getElementById('entry-modal').classList.remove('open'); }
+    function formatAmountInput(el) {
+      const d = el.value.replace(/[^0-9]/g, '');
+      el.value = d ? Number(d).toLocaleString('ko-KR') : '';
+    }
+    function setQuickAmount(v) { document.getElementById('m-amount').value = fmt(v); }
+    function submitEntry(ev) {
+      ev.preventDefault();
+      const id = Number(document.getElementById('m-id').value || 0);
+      const no = Number(document.getElementById('m-no').value || 0);
+      const grp = document.getElementById('m-group').value || '미분류';
+      const name = document.getElementById('m-name').value.trim();
+      const org = document.getElementById('m-org').value.trim();
+      let amt = Number(document.getElementById('m-amount').value.replace(/[^0-9]/g, '') || 0);
+      if (amt > 0 && amt < 1000) amt *= 10000;
+      const note = document.getElementById('m-note').value.trim();
+      const review = document.getElementById('m-review').checked;
+      if (!name) { toast('성함을 입력해 주세요.'); return; }
+      if (hasNative) {
+        if (id > 0) { window.AndroidApp.updateEntry(id, no, grp, name, org, amt, note, review); toast('수정되었습니다.'); }
+        else { window.AndroidApp.addEntry(no, grp, name, org, amt, note, review, 0); toast('등록되었습니다.'); }
+      }
+      closeEntryModal();
+    }
+    function deleteCurrentEntry() {
+      const id = Number(document.getElementById('m-id').value || 0);
+      if (!id || !confirm('이 항목을 삭제할까요?')) return;
+      if (hasNative) window.AndroidApp.deleteEntry(id);
+      closeEntryModal();
+      toast('삭제되었습니다.');
+    }
+    function openLinkedPhoto() {
+      const pid = Number(document.getElementById('m-photo-id').value || 0);
+      if (pid > 0) openViewer(pid, '연결된 원본 사진');
+    }
+
+    // Guestbook Modal
+    function openGbModal(id) {
+      const g = id ? (appState.guestbook || []).find(x => x.id === id) : null;
+      document.getElementById('gb-modal-title').textContent = g ? '방명록 수정' : '방명록 직접 추가';
+      document.getElementById('gb-id').value = g ? g.id : '';
+      document.getElementById('gb-name').value = g ? g.name : '';
+      document.getElementById('gb-org').value = g ? (g.org || '') : '';
+      document.getElementById('gb-note').value = g ? (g.note || '') : '';
+      document.getElementById('gb-del-btn').style.display = g ? 'inline-flex' : 'none';
+      document.getElementById('gb-modal').classList.add('open');
+    }
+    function closeGbModal() { document.getElementById('gb-modal').classList.remove('open'); }
+    function submitGb(ev) {
+      ev.preventDefault();
+      const id = Number(document.getElementById('gb-id').value || 0);
+      const name = document.getElementById('gb-name').value.trim();
+      const org = document.getElementById('gb-org').value.trim();
+      const note = document.getElementById('gb-note').value.trim();
+      if (!name) return;
+      if (hasNative) {
+        if (id > 0) { window.AndroidApp.updateGuestbook(id, name, org, note); toast('방명록 수정됨'); }
+        else { window.AndroidApp.addGuestbook(name, org, note); toast('방명록 등록됨'); }
+      }
+      closeGbModal();
+    }
+    function deleteCurrentGb() {
+      const id = Number(document.getElementById('gb-id').value || 0);
+      if (!id || !confirm('방명록 항목을 삭제할까요?')) return;
+      if (hasNative) window.AndroidApp.deleteGuestbook(id);
+      closeGbModal();
+      toast('삭제되었습니다.');
+    }
+
+    // Photo Viewer
+    function openViewer(photoId, title) {
+      if (!hasNative) return;
+      const url = window.AndroidApp.getPhotoDataUrl(photoId, 1600);
+      if (!url) { toast('사진 파일을 불러올 수 없습니다.'); return; }
+      vZoom = 1; vRot = 0;
+      document.getElementById('viewer-title').textContent = title || '원본 사진';
+      const img = document.getElementById('viewer-img');
+      img.src = url;
+      applyViewerTransform();
+      document.getElementById('photo-viewer').classList.add('open');
+    }
+    function closeViewer() { document.getElementById('photo-viewer').classList.remove('open'); }
+    function applyViewerTransform() {
+      const img = document.getElementById('viewer-img');
+      img.style.width = Math.round(vZoom * 100) + '%';
+      img.style.transform = `rotate(${vRot}deg)`;
+    }
+    function zoomViewer(delta) { vZoom = Math.max(0.6, Math.min(3.5, vZoom + delta)); applyViewerTransform(); }
+    function rotateViewer() { vRot = (vRot + 90) % 360; applyViewerTransform(); }
+    function resetViewer() { vZoom = 1; vRot = 0; applyViewerTransform(); }
+
+    setPhotoMode('ENVELOPE');
+    refreshState();
+    setTimeout(() => doCheckUpdate(true), 2000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Build outputs & signing keys (never commit private keystores)
+build/
+dist/
+*.jks
+*.keystore
+*.apk
+*.xlsx
+.DS_Store
+Thumbs.db
