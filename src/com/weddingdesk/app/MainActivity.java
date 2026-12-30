@@ -877,7 +877,7 @@ public class MainActivity extends Activity {
                     JSONObject rel = new JSONObject(sb.toString());
                     String tag = rel.optString("tag_name", "").trim();
                     String htmlUrl = rel.optString("html_url", "https://github.com/Ghee99/wedding-desk-app/releases/latest");
-                    String apkUrl = htmlUrl;
+                    String apkUrl = "https://github.com/Ghee99/wedding-desk-app/raw/main/releases/WeddingDesk_latest.apk";
                     org.json.JSONArray assets = rel.optJSONArray("assets");
                     if (assets != null) {
                         for (int i = 0; i < assets.length(); i++) {

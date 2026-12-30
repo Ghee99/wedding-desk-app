@@ -2,7 +2,9 @@
 
 한국 결혼식 축의대에서 **축의금 봉투와 방명록 손글씨를 사진으로 찍어 AI로 자동 정리**하고, **방명록 교차 대조 · 현금 시재 검산 · 3시트 엑셀(`.xlsx`) 카톡 공유**까지 한 번에 끝내는 경량 Android(갤럭시) 전용 앱입니다.
 
-> 📥 **최신 APK 다운로드:** [Releases 최신 버전 바로가기](https://github.com/Ghee99/wedding-desk-app/releases/latest)  
+> 📥 **최신 APK 바로 다운로드 (v1.3.0):** [WeddingDesk_latest.apk 다운로드](https://github.com/Ghee99/wedding-desk-app/raw/main/releases/WeddingDesk_latest.apk)  
+> 📊 **샘플 엑셀 파일 미리보기:** [결혼식_축의금_샘플.xlsx 다운로드](https://github.com/Ghee99/wedding-desk-app/raw/main/releases/%EA%B2%B0%ED%98%BC%EC%8B%9D_%EC%B6%95%EC%9D%98%EA%B8%88_%EC%83%98%ED%94%8C.xlsx)  
+> 🏷️ **릴리즈 내역:** [GitHub Releases](https://github.com/Ghee99/wedding-desk-app/releases/latest)  
 > *(Android 8.0 이상 지원 · 약 75KB 초경량 · 결과 엑셀 파일은 아이폰/갤럭시/PC 모두 열람 가능)*
 
 ---
